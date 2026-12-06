@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ስማርት የአቴንዳንስ መከታተያ - Smart Attendance Tracker</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --warning: #ca8a04;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Login Screen */
+        #login-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 14px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-card h2 {
+            text-align: center;
+            margin-bottom: 0.4rem;
+            color: var(--primary);
+        }
+
+        .login-card p {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="password"], input[type="date"] {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            padding: 0.65rem 1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.99);
+        }
+
+        button:hover {
+            opacity: 0.92;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-demo {
+            background: #e2e8f0;
+            color: var(--text);
+            width: 100%;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.6rem;
+            text-align: center;
+            display: none;
+        }
+
+        /* Dashboard */
+        #app-section {
+            display: none;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem 3rem;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            background: var(--card);
+            padding: 1.25rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 1.2rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 1.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-card span {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--card);
+            padding: 1.25rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .add-form {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr auto;
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 650px) {
+            .add-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .filter-inputs input[type="text"] {
+            max-width: 260px;
+        }
+
+        .filter-inputs input[type="date"] {
+            max-width: 180px;
+        }
+
+        .action-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 0.85rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background-color: #f8fafc;
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-present { background: #dcfce7; color: #166534; }
+        .badge-late { background: #fef9c3; color: #854d0e; }
+        .badge-absent { background: #fee2e2; color: #991b1b; }
+        .badge-none { background: #f1f5f9; color: #475569; }
+
+        .action-btns {
+            display: flex;
+            gap: 0.35rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-sm {
+            padding: 0.35rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-present { background: #dcfce7; color: #166534; }
+        .btn-late { background: #fef9c3; color: #854d0e; }
+        .btn-absent { background: #fee2e2; color: #991b1b; }
+        .btn-del { background: transparent; color: var(--danger); }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        .modal-content {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 380px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Section -->
+    <section id="login-section">
+        <div class="login-card">
+            <h2>የአቴንዳንስ መግቢያ</h2>
+            <p>ስርዓቱን ለመጠቀም የተጠቃሚ ስም እና የይለፍ ቃል ያስገቡ</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>የተጠቃሚ ስም (Username)</label>
+                    <input type="text" id="login-user" required placeholder="admin">
+                </div>
+                <div class="form-group">
+                    <label>የይለፍ ቃል (Password)</label>
+                    <input type="password" id="login-pass" required placeholder="••••">
+                </div>
+                <button type="submit" class="btn-primary">ግባ (Login)</button>
+                <button type="button" class="btn-demo" onclick="fillDemo()">ነባሪ መግቢያ ሙላ (admin / 1234)</button>
+                <div id="login-error" class="error-msg">የተሳሳተ የተጠቃሚ ስም ወይም የይለፍ ቃል!</div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Main App Section -->
+    <section id="app-section">
+        <header>
+            <div>
+                <h2>የአቴንዳንስ መከታተያ ስርዓት</h2>
+                <small id="display-date-label" style="color: var(--muted);"></small>
+            </div>
+            <div class="header-actions">
+                <button class="btn-outline" onclick="openPasswordModal()">የይለፍ ቃል ቀይር</button>
+                <button class="btn-danger" onclick="logout()">ውጣ (Logout)</button>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3 id="stat-total">0</h3>
+                <span>ጠቅላላ ተመዝጋቢ</span>
+            </div>
+            <div class="stat-card">
+                <h3 id="stat-present" style="color: var(--success);">0</h3>
+                <span>ተገኝቷል</span>
+            </div>
+            <div class="stat-card">
+                <h3 id="stat-late" style="color: var(--warning);">0</h3>
+                <span>አርፍዷል</span>
+            </div>
+            <div class="stat-card">
+                <h3 id="stat-absent" style="color: var(--danger);">0</h3>
+                <span>ቀርቷል</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h4 style="margin-bottom: 0.75rem;">አዲስ ተማሪ / ሰራተኛ መመዝገቢያ</h4>
+            <form id="add-person-form" class="add-form">
+                <input type="text" id="person-name" placeholder="ሙሉ ስም ያስገቡ..." required>
+                <input type="text" id="person-id" placeholder="መለያ ቁጥር / ክፍል / ዘርፍ">
+                <button type="submit" class="btn-primary">መዝግብ</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="controls-bar">
+                <div class="filter-inputs">
+                    <input type="text" id="search-input" placeholder="በስም ወይም በመለያ ፈልግ..." oninput="renderTable()">
+                    <input type="date" id="date-picker" onchange="onDateChange()">
+                </div>
+                <div class="action-group">
+                    <button class="btn-outline" onclick="resetSelectedDateAttendance()">የተመረጠውን ቀን አጽዳ</button>
+                    <button class="btn-success" onclick="exportCSV()">ወደ Excel (CSV) አውርድ</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ሙሉ ስም</th>
+                            <th>መለያ / ክፍል</th>
+                            <th>ሁኔታ</th>
+                            <th>ሰዓት</th>
+                            <th>ምልክት ማድረጊያ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-list"></tbody>
+                </table>
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    ምንም የተመዘገበ ሰው የለም። ከላይ ባለው ቅጽ አዲስ ስም ይመዝግቡ።
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Change Password Modal -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1rem;">የመግቢያ መረጃ መቀየሪያ</h3>
+            <form id="change-pass-form">
+                <div class="form-group">
+                    <label>አዲስ የተጠቃሚ ስም</label>
+                    <input type="text" id="new-user" required>
+                </div>
+                <div class="form-group">
+                    <label>አዲስ የይለፍ ቃል</label>
+                    <input type="password" id="new-pass" required>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button type="submit" class="btn-primary">አስቀምጥ</button>
+                    <button type="button" class="btn-outline" onclick="closePasswordModal()">ዝጋ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const getCreds = () => JSON.parse(localStorage.getItem('att_creds_v2')) || { user: 'admin', pass: '1234' };
+        let people = JSON.parse(localStorage.getItem('att_people_v2')) || [];
+        let recordsByDate = JSON.parse(localStorage.getItem('att_records_v2')) || {};
+
+        const todayISO = new Date().toISOString().slice(0, 10);
+        const datePicker = document.getElementById('date-picker');
+        datePicker.value = todayISO;
+
+        function updateDateLabel() {
+            const selected = datePicker.value || todayISO;
+            const [y, m, d] = selected.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            document.getElementById('display-date-label').textContent =
+                'የተመረጠ ቀን፦ ' + dt.toLocaleDateString('am-ET', {
+                    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+                });
+        }
+
+        function onDateChange() {
+            if (!datePicker.value) datePicker.value = todayISO;
+            updateDateLabel();
+            renderTable();
+        }
+
+        function checkAuth() {
+            if (sessionStorage.getItem('att_logged_in_v2') === 'true') {
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('app-section').style.display = 'block';
+                updateDateLabel();
+                renderTable();
+            } else {
+                document.getElementById('login-section').style.display = 'flex';
+                document.getElementById('app-section').style.display = 'none';
+            }
+        }
+
+        function fillDemo() {
+            const creds = getCreds();
+            document.getElementById('login-user').value = creds.user;
+            document.getElementById('login-pass').value = creds.pass;
+        }
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const u = document.getElementById('login-user').value.trim();
+            const p = document.getElementById('login-pass').value;
+            const creds = getCreds();
+
+            if (u === creds.user && p === creds.pass) {
+                sessionStorage.setItem('att_logged_in_v2', 'true');
+                document.getElementById('login-error').style.display = 'none';
+                checkAuth();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        });
+
+        function logout() {
+            sessionStorage.removeItem('att_logged_in_v2');
+            checkAuth();
+        }
+
+        function openPasswordModal() {
+            document.getElementById('new-user').value = getCreds().user;
+            document.getElementById('new-pass').value = '';
+            document.getElementById('password-modal').style.display = 'flex';
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').style.display = 'none';
+        }
+
+        document.getElementById('change-pass-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newUser = document.getElementById('new-user').value.trim();
+            const newPass = document.getElementById('new-pass').value;
+            if (newUser && newPass) {
+                localStorage.setItem('att_creds_v2', JSON.stringify({ user: newUser, pass: newPass }));
+                alert('የመግቢያ መረጃዎ በተሳካ ሁኔታ ተቀይሯል!');
+                closePasswordModal();
+            }
+        });
+
+        function persistAll() {
+            localStorage.setItem('att_people_v2', JSON.stringify(people));
+            localStorage.setItem('att_records_v2', JSON.stringify(recordsByDate));
+            renderTable();
+        }
+
+        function getDayRecord(dateStr, uid) {
+            return (recordsByDate[dateStr] && recordsByDate[dateStr][uid]) || { status: 'none', time: '-' };
+        }
+
+        document.getElementById('add-person-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('person-name').value.trim();
+            const id = document.getElementById('person-id').value.trim() || '-';
+            if (!name) return;
+
+            people.push({
+                uid: Date.now(),
+                name,
+                id
+            });
+            document.getElementById('person-name').value = '';
+            document.getElementById('person-id').value = '';
+            persistAll();
+        });
+
+        function markStatus(uid, status) {
+            const dateStr = datePicker.value || todayISO;
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (!recordsByDate[dateStr]) recordsByDate[dateStr] = {};
+            recordsByDate[dateStr][uid] = { status, time: now };
+            persistAll();
+        }
+
+        function deletePerson(uid) {
+            if (confirm('ይህንን ሰው ከዝርዝሩ በቋሚነት መሰረዝ ይፈልጋሉ?')) {
+                people = people.filter(p => p.uid !== uid);
+                Object.keys(recordsByDate).forEach(d => {
+                    if (recordsByDate[d]) delete recordsByDate[d][uid];
+                });
+                persistAll();
+            }
+        }
+
+        function resetSelectedDateAttendance() {
+            const dateStr = datePicker.value || todayISO;
+            if (confirm(`${dateStr} የአቴንዳንስ መዝገብ ወደ መጀመሪያው ይመለስ?`)) {
+                recordsByDate[dateStr] = {};
+                persistAll();
+            }
+        }
+
+        function renderTable() {
+            const dateStr = datePicker.value || todayISO;
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const tbody = document.getElementById('attendance-list');
+            const emptyState = document.getElementById('empty-state');
+            tbody.innerHTML = '';
+
+            let present = 0, late = 0, absent = 0;
+            people.forEach(p => {
+                const rec = getDayRecord(dateStr, p.uid);
+                if (rec.status === 'present') present++;
+                if (rec.status === 'late') late++;
+                if (rec.status === 'absent') absent++;
+            });
+
+            document.getElementById('stat-total').textContent = people.length;
+            document.getElementById('stat-present').textContent = present;
+            document.getElementById('stat-late').textContent = late;
+            document.getElementById('stat-absent').textContent = absent;
+
+            const filtered = people.filter(p =>
+                p.name.toLowerCase().includes(query) || p.id.toLowerCase().includes(query)
+            );
+
+            emptyState.style.display = filtered.length === 0 ? 'block' : 'none';
+
+            filtered.forEach(p => {
+                const rec = getDayRecord(dateStr, p.uid);
+                let badge = '<span class="badge badge-none">አልተመዘገበም</span>';
+                if (rec.status === 'present') badge = '<span class="badge badge-present">ተገኝቷል</span>';
+                if (rec.status === 'late') badge = '<span class="badge badge-late">አርፍዷል</span>';
+                if (rec.status === 'absent') badge = '<span class="badge badge-absent">ቀርቷል</span>';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.name}</strong></td>
+                    <td>${p.id}</td>
+                    <td>${badge}</td>
+                    <td>${rec.time}</td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-sm btn-present" onclick="markStatus(${p.uid}, 'present')">ተገኝቷል</button>
+                            <button class="btn-sm btn-late" onclick="markStatus(${p.uid}, 'late')">አርፍዷል</button>
+                            <button class="btn-sm btn-absent" onclick="markStatus(${p.uid}, 'absent')">ቀርቷል</button>
+                            <button class="btn-sm btn-del" onclick="deletePerson(${p.uid})" title="ሰርዝ">✕</button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportCSV() {
+            if (people.length === 0) return alert('የሚወርድ መረጃ የለም!');
+            const dateStr = datePicker.value || todayISO;
+            const statusMap = { present: 'ተገኝቷል', late: 'አርፍዷል', absent: 'ቀርቷል', none: 'አልተመዘገበም' };
+            let csv = '﻿ቀን,ሙሉ ስም,መለያ / ክፍል,ሁኔታ,ሰዓት
+';
+            people.forEach(p => {
+                const rec = getDayRecord(dateStr, p.uid);
+                csv += `"${dateStr}","${p.name}","${p.id}","${statusMap[rec.status]}","${rec.time}"
+`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `attendance_${dateStr}.csv`;
+            link.click();
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>
